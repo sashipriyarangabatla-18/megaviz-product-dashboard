@@ -51,8 +51,8 @@ const getSavedProducts = (): Product[] => {
         return migrateProducts(parsedProducts);
       }
     }
-  } catch (error) {
-    console.error("Error reading products from localStorage:", error);
+  } catch {
+    // Ignore storage errors
   }
 
   return [];
@@ -62,8 +62,8 @@ const getSavedProducts = (): Product[] => {
 const saveProducts = (products: Product[]) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-  } catch (error) {
-    console.error("Error saving products:", error);
+  } catch {
+    // Ignore storage errors
   }
 };
 
