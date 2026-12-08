@@ -9,6 +9,8 @@ import {
   TextField,
   Grid,
   MenuItem,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 
 import type { Product } from "../types/product";
@@ -38,6 +40,7 @@ function ProductForm({
   const [isActive, setIsActive] = useState(true);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showError, setShowError] = useState(false);
 
   const nextId = useMemo(() => {
     return Math.max(0, ...products.map((product) => product.id)) + 1;
@@ -68,6 +71,7 @@ function ProductForm({
     }
 
     setErrors({});
+    setShowError(false);
   }, [open, initialProduct]);
 
   // Form validation
@@ -118,7 +122,8 @@ function ProductForm({
       );
 
       if (duplicateSku) {
-        newErrors.sku = "This SKU already exists. Please enter a unique SKU.";
+        newErrors.sku =
+          "This SKU already exists. Please enter a unique SKU.";
       }
     }
 
@@ -129,7 +134,12 @@ function ProductForm({
 
   // Submit product
   const handleSubmit = () => {
-    if (!validateForm()) return;
+    if (!validateForm()) {
+      setShowError(true);
+      return;
+    }
+
+    setShowError(false);
 
     const stockQuantity = Number(stock);
 
@@ -321,6 +331,21 @@ function ProductForm({
           {initialProduct ? "Update Product" : "Add Product"}
         </Button>
       </DialogActions>
+
+      <Snackbar
+        open={showError}
+        autoHideDuration={3000}
+        onClose={() => setShowError(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="error"
+          variant="filled"
+          onClose={() => setShowError(false)}
+        >
+          Please correct the errors in the form.
+        </Alert>
+      </Snackbar>
     </Dialog>
   );
 }
