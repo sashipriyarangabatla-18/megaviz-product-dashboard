@@ -108,6 +108,18 @@ function ProductForm({
 
     if (!sku.trim()) {
       newErrors.sku = "Please enter SKU manually";
+    } else {
+      const normalizedSku = sku.trim().toLowerCase();
+
+      const duplicateSku = products.some(
+        (product) =>
+          product.sku?.trim().toLowerCase() === normalizedSku &&
+          product.id !== initialProduct?.id
+      );
+
+      if (duplicateSku) {
+        newErrors.sku = "This SKU already exists. Please enter a unique SKU.";
+      }
     }
 
     setErrors(newErrors);
@@ -130,10 +142,8 @@ function ProductForm({
       stock: stockQuantity,
       thumbnail: thumbnail.trim(),
 
-      // Independent product status
       isActive,
 
-      // Stock availability is independent of product status
       availabilityStatus:
         stockQuantity === 0
           ? "Out of Stock"
@@ -164,7 +174,6 @@ function ProductForm({
 
       <DialogContent>
         <Grid container spacing={2} sx={{ mt: 0.5 }}>
-          {/* Product Name */}
           <Grid size={12}>
             <TextField
               fullWidth
@@ -176,7 +185,6 @@ function ProductForm({
             />
           </Grid>
 
-          {/* SKU */}
           <Grid size={12}>
             <TextField
               fullWidth
@@ -196,7 +204,6 @@ function ProductForm({
             />
           </Grid>
 
-          {/* Description */}
           <Grid size={12}>
             <TextField
               fullWidth
@@ -210,7 +217,6 @@ function ProductForm({
             />
           </Grid>
 
-          {/* Category */}
           <Grid size={12}>
             <TextField
               select
@@ -254,7 +260,6 @@ function ProductForm({
             </TextField>
           </Grid>
 
-          {/* Price */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
@@ -267,7 +272,6 @@ function ProductForm({
             />
           </Grid>
 
-          {/* Stock */}
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
@@ -280,7 +284,6 @@ function ProductForm({
             />
           </Grid>
 
-          {/* Product Status */}
           <Grid size={12}>
             <TextField
               select
@@ -296,7 +299,6 @@ function ProductForm({
             </TextField>
           </Grid>
 
-          {/* Thumbnail URL */}
           <Grid size={12}>
             <TextField
               fullWidth

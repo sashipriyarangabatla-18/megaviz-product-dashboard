@@ -3,14 +3,10 @@ import {
   useMemo,
   useState,
   useRef,
-  lazy,
-  Suspense,
 } from "react";
 
 import {
   Box,
-  Grid,
-  Typography,
   Button,
   Dialog,
   DialogTitle,
@@ -18,18 +14,7 @@ import {
   DialogActions,
   Snackbar,
   Alert,
-  TextField,
-  MenuItem,
-  InputAdornment,
-  CircularProgress,
 } from "@mui/material";
-
-import SearchIcon from "@mui/icons-material/Search";
-import Inventory2Icon from "@mui/icons-material/Inventory2";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import RemoveShoppingCartIcon from "@mui/icons-material/RemoveShoppingCart";
-import CategoryIcon from "@mui/icons-material/Category";
-import AddIcon from "@mui/icons-material/Add";
 
 import {
   Routes,
@@ -41,16 +26,13 @@ import {
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-import SummaryCard from "./components/SummaryCard";
-
-const ProductChart = lazy(
-  () => import("./components/ProductChart")
-);
-
-import ProductTable from "./components/ProductTable";
 import ProductForm from "./components/ProductForm";
 import ProductDetails from "./components/ProductDetails";
 import Settings from "./components/Settings";
+
+import DashboardPage from "./pages/DashboardPage";
+import ProductsPage from "./pages/ProductsPage";
+import CategoriesPage from "./pages/CategoriesPage";
 
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 
@@ -65,8 +47,7 @@ import {
 import type { Product } from "./types/product";
 
 function App() {
-  const mobileOpen = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = mobileOpen;
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -287,315 +268,13 @@ function App() {
     setSortBy("default");
   };
 
-  // Dashboard page
-  const DashboardPage = () => (
-    <Box sx={{ p: { xs: 2, md: 4 }, pt: { xs: 10, md: 4 } }}>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        Welcome Back!
-      </Typography>
-
-      <Typography color="text.secondary" sx={{ mb: 4 }}>
-        Here's what's happening with your products today.
-      </Typography>
-
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <SummaryCard
-            title="Total Products"
-            value={totalProducts}
-            icon={<Inventory2Icon />}
-            color="#2563eb"
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <SummaryCard
-            title="Active Products"
-            value={activeProducts}
-            icon={<CheckCircleIcon />}
-            color="#16a34a"
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <SummaryCard
-            title="Out of Stock"
-            value={outOfStock}
-            icon={<RemoveShoppingCartIcon />}
-            color="#dc2626"
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <SummaryCard
-            title="Total Categories"
-            value={totalCategories}
-            icon={<CategoryIcon />}
-            color="#9333ea"
-          />
-        </Grid>
-      </Grid>
-
-      <Box sx={{ mb: 4 }}>
-        <Suspense
-          fallback={
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minHeight: 250,
-              }}
-            >
-              <CircularProgress />
-            </Box>
-          }
-        >
-          <ProductChart />
-        </Suspense>
-      </Box>
-    </Box>
-  );
-
-  // Products page
-  const ProductsPage = () => (
-    <Box
-      sx={{
-        p: { xs: 2, md: 3 },
-        pt: { xs: 10, md: 3 },
-        width: "100%",
-        minWidth: 0,
-        boxSizing: "border-box",
-        overflowX: "hidden",
-      }}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 2,
-          mb: 3,
-        }}
-      >
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            Products
-          </Typography>
-
-          <Typography color="text.secondary">
-            Manage your product inventory.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={handleAdd}
-        >
-          Add Product
-        </Button>
-      </Box>
-
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 3 }}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={() => dispatch(fetchProducts())}
-            >
-              Retry
-            </Button>
-          }
-        >
-          {error}. Please try again.
-        </Alert>
-      )}
-
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, md: 3 }}>
-          <TextField
-            fullWidth
-            size="small"
-            placeholder="Search name, ID or category..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-          <TextField
-            select
-            fullWidth
-            size="small"
-            label="Category"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <MenuItem value="all">All Categories</MenuItem>
-
-            {Array.from(
-              new Set(products.map((product) => product.category))
-            ).map((category) => (
-              <MenuItem key={category} value={category}>
-                {category}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-          <TextField
-            select
-            fullWidth
-            size="small"
-            label="Status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <MenuItem value="all">All Status</MenuItem>
-            <MenuItem value="active">Active</MenuItem>
-            <MenuItem value="inactive">Inactive</MenuItem>
-            <MenuItem value="low">Low Stock</MenuItem>
-            <MenuItem value="out">Out of Stock</MenuItem>
-          </TextField>
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 4, md: 2 }}>
-          <TextField
-            select
-            fullWidth
-            size="small"
-            label="Sort By"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-          >
-            <MenuItem value="default">Default</MenuItem>
-            <MenuItem value="name-asc">Name: A to Z</MenuItem>
-            <MenuItem value="name-desc">Name: Z to A</MenuItem>
-            <MenuItem value="price-low">Price: Low to High</MenuItem>
-            <MenuItem value="price-high">Price: High to Low</MenuItem>
-            <MenuItem value="date-new">Newest First</MenuItem>
-            <MenuItem value="date-old">Oldest First</MenuItem>
-          </TextField>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 2 }}>
-          <Button
-            fullWidth
-            variant="outlined"
-            onClick={clearFilters}
-            sx={{ height: 40 }}
-          >
-            Clear Filters
-          </Button>
-        </Grid>
-      </Grid>
-
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Showing {filteredProducts.length} of {products.length} products
-      </Typography>
-
-      <ProductTable
-        products={filteredProducts}
-        loading={loading}
-        onView={handleView}
-        onEdit={handleEdit}
-        onDelete={handleDeleteDialog}
-        onToggle={handleToggle}
-      />
-    </Box>
-  );
-
-  // Categories page
-  const CategoriesPage = () => {
-    const categories = Array.from(
-      new Set(products.map((product) => product.category))
-    );
-
-    return (
-      <Box sx={{ p: { xs: 2, md: 4 }, pt: { xs: 10, md: 4 } }}>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-          Categories
-        </Typography>
-
-        <Typography color="text.secondary" sx={{ mb: 4 }}>
-          View your product categories and their inventory.
-        </Typography>
-
-        {loading ? (
-          <CircularProgress />
-        ) : (
-          <Grid container spacing={3}>
-            {categories.map((category) => {
-              const count = products.filter(
-                (product) => product.category === category
-              ).length;
-
-              return (
-                <Grid
-                  key={category}
-                  size={{ xs: 12, sm: 6, md: 4 }}
-                >
-                  <Box
-                    sx={{
-                      p: 3,
-                      borderRadius: 2,
-                      border: "1px solid #e5e7eb",
-                      backgroundColor: "#ffffff",
-                    }}
-                  >
-                    <CategoryIcon
-                      sx={{ fontSize: 35, color: "#2563eb", mb: 1 }}
-                    />
-
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                      {category}
-                    </Typography>
-
-                    <Typography color="text.secondary">
-                      {count} {count === 1 ? "product" : "products"}
-                    </Typography>
-
-                    <Button
-                      sx={{ mt: 2 }}
-                      onClick={() => {
-                        setCategoryFilter(category);
-                        navigate("/products");
-                      }}
-                    >
-                      View Products
-                    </Button>
-                  </Box>
-                </Grid>
-              );
-            })}
-          </Grid>
-        )}
-      </Box>
-    );
-  };
-
   return (
     <>
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigation}
         mobileOpen={isMobileMenuOpen}
-        onMobileClose={()=> setIsMobileMenuOpen(false)}
+        onMobileClose={() => setIsMobileMenuOpen(false)}
         menuButtonRef={menuButtonRef}
       />
 
@@ -609,7 +288,7 @@ function App() {
           boxSizing: "border-box",
         }}
       >
-        <Header 
+        <Header
           onMenuClick={() => setIsMobileMenuOpen(true)}
           menuButtonRef={menuButtonRef}
         />
@@ -620,11 +299,55 @@ function App() {
             element={<Navigate to="/dashboard" replace />}
           />
 
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <DashboardPage
+                totalProducts={totalProducts}
+                activeProducts={activeProducts}
+                outOfStock={outOfStock}
+                totalCategories={totalCategories}
+              />
+            }
+          />
 
-          <Route path="/products" element={<ProductsPage />} />
+          <Route
+            path="/products"
+            element={
+              <ProductsPage
+                products={products}
+                filteredProducts={filteredProducts}
+                loading={loading}
+                error={error}
+                search={search}
+                setSearch={setSearch}
+                categoryFilter={categoryFilter}
+                setCategoryFilter={setCategoryFilter}
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                clearFilters={clearFilters}
+                onRetry={() => dispatch(fetchProducts())}
+                onAdd={handleAdd}
+                onView={handleView}
+                onEdit={handleEdit}
+                onDelete={handleDeleteDialog}
+                onToggle={handleToggle}
+              />
+            }
+          />
 
-          <Route path="/categories" element={<CategoriesPage />} />
+          <Route
+            path="/categories"
+            element={
+              <CategoriesPage
+                products={products}
+                loading={loading}
+                setCategoryFilter={setCategoryFilter}
+              />
+            }
+          />
 
           <Route
             path="/settings"
@@ -642,6 +365,7 @@ function App() {
         </Routes>
       </Box>
 
+      {/* Add/Edit Product Form */}
       <ProductForm
         open={formOpen}
         onClose={() => {
@@ -653,12 +377,14 @@ function App() {
         products={products}
       />
 
+      {/* Product Details */}
       <ProductDetails
         open={Boolean(viewProduct)}
         product={viewProduct}
         onClose={() => setViewProduct(null)}
       />
 
+      {/* Delete Confirmation */}
       <Dialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
@@ -685,6 +411,7 @@ function App() {
         </DialogActions>
       </Dialog>
 
+      {/* Notifications */}
       <Snackbar
         open={Boolean(notification)}
         autoHideDuration={3000}
