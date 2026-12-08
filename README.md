@@ -1,4 +1,6 @@
-**Live demo:** https://megaviz-product-dashboard.vercel.app
+**Live demo:**  
+https://megaviz-product-dashboard.vercel.app 
+
 # MegaViz Product Management Dashboard
 
 A responsive Product Management Dashboard developed as a frontend technical assessment using React, TypeScript, Material UI, and Redux Toolkit.
@@ -44,15 +46,11 @@ Product changes made in the dashboard are stored in browser local storage. They 
 
 Clone the repository:
 
-```bash
-https://github.com/sashipriyarangabatla-18/megaviz-product-dashboard.git
-```
+git clone https://github.com/sashipriyarangabatla-18/megaviz-product-dashboard.git
 
 Navigate to the project folder:
 
-```bash
-
-```
+cd megaviz-product-dashboard
 
 Install dependencies:
 
